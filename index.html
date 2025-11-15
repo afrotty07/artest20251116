@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Image Tracking WebAR (GLB)</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- A-Frame 本体 -->
+    <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+
+    <!-- MindAR (画像ターゲット認識 + A-Frame連携) -->
+    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.0/dist/mindar-image-aframe.prod.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mind-ar@1.2.0/dist/mindar-image-aframe.prod.css" />
+
+    <style>
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+                sans-serif;
+            background: #000;
+            color: #fff;
+        }
+
+        /* 画面上部に簡単な説明用UI */
+        .top-ui {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 10;
+            padding: 8px 12px 10px;
+            background: linear-gradient(to bottom,
+                    rgba(0, 0, 0, 0.85),
+                    rgba(0, 0, 0, 0));
+            pointer-events: none;
+        }
+
+        .top-ui-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .top-ui-text {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .badge {
+            display: inline-block;
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            border: 1px solid rgba(156, 163, 175, 0.7);
+            margin-right: 6px;
+            opacity: 0.9;
+        }
+
+        /* スキャンガイド（下部） */
+        .bottom-ui {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 10;
+            padding: 8px 12px 14px;
+            background: linear-gradient(to top,
+                    rgba(0, 0, 0, 0.85),
+                    rgba(0, 0, 0, 0));
+            font-size: 12px;
+            pointer-events: none;
+            text-align: center;
+            opacity: 0.85;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 上部の簡易UI -->
+    <div class="top-ui">
+        <div class="top-ui-title">
+            <span class="badge">WebAR</span>画像ターゲットに反応して GLB を表示
+        </div>
+        <div class="top-ui-text">
+            ターゲット画像にカメラを向けると、3Dモデルが出現します。
+        </div>
+    </div>
+
+    <!-- 下部ガイド -->
+    <div class="bottom-ui">
+        明るい場所で、印刷したターゲット画像を画面の中央に収めてください。
+    </div>
+
+    <!-- A-Frame + MindAR のシーン -->
+    <a-scene mindar-image="imageTargetSrc: ./targets.mind; autoStart: true;" vr-mode-ui="enabled: false"
+        device-orientation-permission-ui="enabled: false"
+        renderer="colorManagement: true; physicallyCorrectLights: true;" embedded>
+        <!-- アセットの事前読み込み -->
+        <a-assets>
+            <!-- 表示したい GLB モデル -->
+            <a-asset-item id="my-model" src="./model.glb"></a-asset-item>
+        </a-assets>
+
+        <!-- カメラ（MindAR が制御するので look-controls は切る） -->
+        <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+        <!-- 画像ターゲットに紐づく 3D コンテンツ -->
+        <!-- targets.mind の中の「ターゲット0」に反応 -->
+        <a-entity mindar-image-target="targetIndex: 0">
+            <!-- GLB モデル本体 -->
+            <a-gltf-model src="#my-model" position="0 0 0" rotation="0 0 0" scale="0.2 0.2 0.2"
+                animation="property: rotation; to: 0 360 0; loop: true; dur: 8000; easing: linear"></a-gltf-model>
+
+            <!-- 簡易ライティング -->
+            <a-entity light="type: directional; intensity: 0.9" position="0.5 1 0.5"></a-entity>
+            <a-entity light="type: ambient; intensity: 0.4"></a-entity>
+        </a-entity>
+    </a-scene>
+
+    <!-- 追加の JS を書きたい場合はここに -->
+    <script>
+        // ここに将来の拡張（クリックでアニメ変更など）を書けます。
+        // 今回は必要ないので空のままですが、普通に document.querySelector 等が使えます。
+    </script>
+</body>
+
+</html>
